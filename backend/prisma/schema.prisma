@@ -35,21 +35,38 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum OtpChannel {
+  EMAIL
+  SMS
+}
+
 model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  phone        String?  @unique
-  passwordHash String
-  role         Role     @default(CUSTOMER)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id        String   @id @default(uuid())
+  name      String
+  email     String?  @unique
+  phone     String?  @unique
+  role      Role     @default(CUSTOMER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   providerProfile ProviderProfile?
   addresses       Address[]
   bookings        Booking[]
   reviews         Review[]
+}
+
+model OtpCode {
+  id         String     @id @default(uuid())
+  identifier String // email or 10-digit phone
+  channel    OtpChannel
+  codeHash   String // we never store the OTP itself
+  attempts   Int        @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([identifier, createdAt])
 }
 
 model ProviderProfile {
