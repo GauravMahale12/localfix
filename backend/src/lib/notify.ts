@@ -12,13 +12,13 @@ const mailer =
     : null;
 
 export async function sendOtp(channel: "EMAIL" | "SMS", to: string, code: string) {
-  const text = `Your LocalFix verification code is ${code}. It is valid for 5 minutes. Do not share it with anyone.`;
+  const text = `Your Local Service provider's verification code is ${code}. It is valid for 5 minutes. Do not share it with anyone.`;
 
   if (channel === "EMAIL" && mailer) {
     const info = await mailer.sendMail({
       from: env.MAIL_FROM ?? env.SMTP_USER,
       to,
-      subject: "Your LocalFix verification code",
+      subject: "Your Local Service Provider's verification code",
       text,
     });
     console.log("[MAIL] accepted:", info.accepted, "rejected:", info.rejected);
