@@ -33,6 +33,17 @@ export function errorHandler(
     return res.status(err.status).json({ error: err.message });
   }
 
+  if (err instanceof Error && err.name === "MulterError") {
+    const tooBig = (err as any).code === "LIMIT_FILE_SIZE";
+    return res
+      .status(400)
+      .json({ error: tooBig ? "File is too large (maximum 5 MB)" : "File upload failed" });
+  }
+
+  if (typeof err === "object" && err !== null && (err as any).type === "entity.parse.failed") {
+    return res.status(400).json({ error: "Invalid JSON in request body" });
+  }
+
   // Prisma unique-constraint violation (e.g. duplicate email/phone)
   if (typeof err === "object" && err !== null && (err as any).code === "P2002") {
     return res.status(409).json({ error: "A record with this value already exists" });

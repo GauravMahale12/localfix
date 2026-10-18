@@ -4,6 +4,9 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { servicesRouter } from "./modules/services/services.routes.js";
+import { providerRouter } from "./modules/providers/provider.routes.js";
+import { adminRouter } from "./modules/admin/admin.routes.js";
 
 const app = express();
 
@@ -16,6 +19,9 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/services", servicesRouter);
+app.use("/api/providers", providerRouter);
+app.use("/api/admin", adminRouter);
 
 app.use(notFound);
 app.use(errorHandler); // must stay last

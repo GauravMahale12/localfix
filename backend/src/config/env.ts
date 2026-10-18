@@ -7,12 +7,24 @@ const schema = z.object({
   CLIENT_URL: z.string().min(1),
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
-  // Optional: only needed to send real emails
+
+  // Email (optional: without it, OTPs print in the terminal)
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().default(587),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().optional(),
+
+  // Private file storage
+  SUPABASE_URL: z.string().url(),
+  SUPABASE_SERVICE_KEY: z.string().min(20),
+  SUPABASE_BUCKET: z.string().min(1),
+
+  // Launch area (defaults = Nashik, 25 km around the city centre)
+  LAUNCH_AREA_NAME: z.string().default("Nashik"),
+  LAUNCH_CENTER_LAT: z.coerce.number().default(19.9975),
+  LAUNCH_CENTER_LNG: z.coerce.number().default(73.7898),
+  LAUNCH_RADIUS_KM: z.coerce.number().default(25),
 });
 
 const parsed = schema.safeParse(process.env);

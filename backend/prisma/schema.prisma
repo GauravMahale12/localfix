@@ -15,8 +15,15 @@ enum Role {
 
 enum VerificationStatus {
   PENDING
+  DOCUMENTS_SUBMITTED
   VERIFIED
   REJECTED
+  SUSPENDED
+}
+
+enum DocumentType {
+  ID_PROOF
+  PROFILE_PHOTO
 }
 
 enum BookingStatus {
@@ -38,6 +45,12 @@ enum PaymentStatus {
 enum OtpChannel {
   EMAIL
   SMS
+}
+
+enum LocationSource {
+  GPS
+  PIN_DROP
+  SEARCH
 }
 
 model User {
@@ -75,20 +88,28 @@ model ProviderProfile {
   bio                String?
   experienceYears    Int                @default(0)
   city               String
+  pincode            String?
   latitude           Float
   longitude          Float
+  locationSource     LocationSource     @default(PIN_DROP)
+  locationAccuracyM  Int?
   serviceRadiusKm    Int                @default(10)
   verificationStatus VerificationStatus @default(PENDING)
+  rejectionReason    String?
+  reviewedAt         DateTime?
+  reviewedById       String?
   avgRating          Float              @default(0)
   reviewCount        Int                @default(0)
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   services     ProviderService[]
   availability Availability[]
   bookings     Booking[]
   reviews      Review[]
+  documents    ProviderDocument[]
+  statusLogs   ProviderStatusLog[]
 
   @@index([city])
   @@index([verificationStatus])
@@ -107,9 +128,9 @@ model Service {
 }
 
 model ProviderService {
-  providerId String
-  serviceId  String
-  price      Decimal @db.Decimal(10, 2)
+  providerId    String
+  serviceId     String
+  startingPrice Decimal @db.Decimal(10, 2)
 
   provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
   service  Service         @relation(fields: [serviceId], references: [id], onDelete: Cascade)
@@ -130,16 +151,17 @@ model Availability {
 }
 
 model Address {
-  id        String   @id @default(uuid())
-  userId    String
-  label     String   @default("Home")
-  line1     String
-  city      String
-  state     String
-  pincode   String
-  latitude  Float
-  longitude Float
-  createdAt DateTime @default(now())
+  id             String         @id @default(uuid())
+  userId         String
+  label          String         @default("Home")
+  line1          String
+  city           String
+  state          String
+  pincode        String
+  latitude       Float
+  longitude      Float
+  locationSource LocationSource @default(PIN_DROP)
+  createdAt      DateTime       @default(now())
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   bookings Booking[]
@@ -155,7 +177,8 @@ model Booking {
   addressId      String
   scheduledStart DateTime
   scheduledEnd   DateTime
-  price          Decimal       @db.Decimal(10, 2)
+  estimatedPrice Decimal       @db.Decimal(10, 2)
+  finalAmount    Decimal?      @db.Decimal(10, 2)
   status         BookingStatus @default(PENDING)
   notes          String?
   createdAt      DateTime      @default(now())
@@ -200,3 +223,34 @@ model Review {
 
   @@index([providerId])
 }
+
+
+model ProviderDocument {
+  id          String       @id @default(uuid())
+  providerId  String
+  type        DocumentType
+  storagePath String
+  mimeType    String
+  sizeBytes   Int
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, type])
+}
+
+model ProviderStatusLog {
+  id         String             @id @default(uuid())
+  providerId String
+  fromStatus VerificationStatus
+  toStatus   VerificationStatus
+  actorId    String
+  reason     String?
+  createdAt  DateTime           @default(now())
+
+  provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId, createdAt])
+}
+
