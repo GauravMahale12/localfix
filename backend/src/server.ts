@@ -7,6 +7,8 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { servicesRouter } from "./modules/services/services.routes.js";
 import { providerRouter } from "./modules/providers/provider.routes.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
+import { searchRouter } from "./modules/search/search.routes.js";
+import { addressRouter } from "./modules/customers/address.routes.js";
 
 const app = express();
 
@@ -22,6 +24,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/services", servicesRouter);
 app.use("/api/providers", providerRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/search", searchRouter);
+app.use("/api/customers/me/addresses", addressRouter);
 
 app.use(notFound);
 app.use(errorHandler); // must stay last

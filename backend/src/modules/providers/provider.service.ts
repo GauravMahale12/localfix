@@ -4,7 +4,7 @@ import { isInLaunchArea } from "../../lib/geo.js";
 import { prisma } from "../../lib/prisma.js";
 import { detectFileType, uploadPrivateFile } from "../../lib/storage.js";
 import { AppError } from "../../middleware/errorHandler.js";
-import type { ProfileInput, ProviderServicesInput } from "./provider.schemas.js";
+import type { AvailabilityInput, ProfileInput, ProviderServicesInput } from "./provider.schemas.js";
 
 async function requireProfile(userId: string) {
   const profile = await prisma.providerProfile.findUnique({ where: { userId } });
@@ -20,7 +20,15 @@ export async function getMyProfile(userId: string) {
     where: { userId },
     include: {
       services: {
-        select: { startingPrice: true, service: { select: { id: true, name: true, slug: true } } },
+        select: {
+          startingPrice: true,
+          durationMinutes: true,
+          service: { select: { id: true, name: true, slug: true } },
+        },
+      },
+      availability: {
+        orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+        select: { dayOfWeek: true, startTime: true, endTime: true },
       },
       // only metadata: file paths and links are never sent to the provider
       documents: { select: { type: true, mimeType: true, sizeBytes: true, updatedAt: true } },
@@ -72,13 +80,40 @@ export async function setServices(userId: string, input: ProviderServicesInput) 
         providerId: profile.id,
         serviceId: s.serviceId,
         startingPrice: Math.round(s.startingPrice * 100) / 100,
+        durationMinutes: s.durationMinutes,
       })),
     }),
   ]);
 
   return prisma.providerService.findMany({
     where: { providerId: profile.id },
-    select: { startingPrice: true, service: { select: { id: true, name: true, slug: true } } },
+    select: {
+      startingPrice: true,
+      durationMinutes: true,
+      service: { select: { id: true, name: true, slug: true } },
+    },
+  });
+}
+
+export async function setAvailability(userId: string, input: AvailabilityInput) {
+  const profile = await requireProfile(userId);
+
+  await prisma.$transaction([
+    prisma.availability.deleteMany({ where: { providerId: profile.id } }),
+    prisma.availability.createMany({
+      data: input.hours.map((h) => ({
+        providerId: profile.id,
+        dayOfWeek: h.dayOfWeek,
+        startTime: h.startTime,
+        endTime: h.endTime,
+      })),
+    }),
+  ]);
+
+  return prisma.availability.findMany({
+    where: { providerId: profile.id },
+    orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+    select: { dayOfWeek: true, startTime: true, endTime: true },
   });
 }
 
@@ -115,13 +150,15 @@ export async function uploadDocument(
 export async function submitForReview(userId: string) {
   const profile = await requireProfile(userId);
 
-  const [serviceCount, docs] = await Promise.all([
+  const [serviceCount, hoursCount, docs] = await Promise.all([
     prisma.providerService.count({ where: { providerId: profile.id } }),
+    prisma.availability.count({ where: { providerId: profile.id } }),
     prisma.providerDocument.findMany({ where: { providerId: profile.id }, select: { type: true } }),
   ]);
 
   const missing: string[] = [];
   if (serviceCount === 0) missing.push("at least one service with a starting price");
+  if (hoursCount === 0) missing.push("your weekly working hours");
   if (!docs.some((d) => d.type === "ID_PROOF")) missing.push("a government photo ID");
   if (!docs.some((d) => d.type === "PROFILE_PHOTO")) missing.push("a profile photo");
   if (missing.length > 0) throw new AppError(400, `Before submitting, add: ${missing.join(", ")}`);

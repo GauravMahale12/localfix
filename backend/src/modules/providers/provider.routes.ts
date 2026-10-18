@@ -3,6 +3,7 @@ import multer from "multer";
 import rateLimit from "express-rate-limit";
 import { authenticate, requireRole } from "../../middleware/auth.js";
 import {
+  availabilitySchema,
   documentKeySchema,
   documentTypeByKey,
   profileSchema,
@@ -40,6 +41,11 @@ providerRouter.put("/me/profile", async (req, res) => {
 providerRouter.put("/me/services", async (req, res) => {
   const input = providerServicesSchema.parse(req.body);
   res.json({ services: await providerService.setServices(req.user!.id, input) });
+});
+
+providerRouter.put("/me/availability", async (req, res) => {
+  const input = availabilitySchema.parse(req.body);
+  res.json({ hours: await providerService.setAvailability(req.user!.id, input) });
 });
 
 providerRouter.post("/me/documents/:type", uploadLimiter, upload.single("file"), async (req, res) => {

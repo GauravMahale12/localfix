@@ -128,9 +128,10 @@ model Service {
 }
 
 model ProviderService {
-  providerId    String
-  serviceId     String
-  startingPrice Decimal @db.Decimal(10, 2)
+  providerId      String
+  serviceId       String
+  startingPrice   Decimal @db.Decimal(10, 2)
+  durationMinutes Int     @default(120)
 
   provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
   service  Service         @relation(fields: [serviceId], references: [id], onDelete: Cascade)
