@@ -9,6 +9,7 @@ import { providerRouter } from "./modules/providers/provider.routes.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
 import { searchRouter } from "./modules/search/search.routes.js";
 import { addressRouter } from "./modules/customers/address.routes.js";
+import { customerBookingRouter, providerBookingRouter } from "./modules/bookings/booking.routes.js";
 
 const app = express();
 
@@ -22,10 +23,12 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/services", servicesRouter);
+app.use("/api/providers/me/bookings", providerBookingRouter); // must come before /api/providers
 app.use("/api/providers", providerRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/customers/me/addresses", addressRouter);
+app.use("/api/bookings", customerBookingRouter);
 
 app.use(notFound);
 app.use(errorHandler); // must stay last
