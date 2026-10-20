@@ -20,6 +20,10 @@ const schema = z.object({
   SUPABASE_SERVICE_KEY: z.string().min(20),
   SUPABASE_BUCKET: z.string().min(1),
 
+  // Online payments (optional: cash works without them)
+  RAZORPAY_KEY_ID: z.string().optional(),
+  RAZORPAY_KEY_SECRET: z.string().optional(),
+
   // Launch area (defaults = Nashik, 25 km around the city centre)
   LAUNCH_AREA_NAME: z.string().default("Nashik"),
   LAUNCH_CENTER_LAT: z.coerce.number().default(19.9975),

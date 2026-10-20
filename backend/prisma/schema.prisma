@@ -37,9 +37,16 @@ enum BookingStatus {
 
 enum PaymentStatus {
   PENDING
+  AWAITING_CONFIRMATION
   PAID
+  DISPUTED
   FAILED
   REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  ONLINE
 }
 
 enum OtpChannel {
@@ -201,9 +208,15 @@ model Payment {
   id                String        @id @default(uuid())
   bookingId         String        @unique
   amount            Decimal       @db.Decimal(10, 2)
+  method            PaymentMethod @default(CASH)
   status            PaymentStatus @default(PENDING)
   razorpayOrderId   String?       @unique
   razorpayPaymentId String?       @unique
+  cashMarkedAt      DateTime?
+  paidAt            DateTime?
+  disputeReason     String?
+  resolvedById      String?
+  resolvedNote      String?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
