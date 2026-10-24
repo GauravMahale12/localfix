@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+}
+
+@theme {
+  --color-navy: #102a56;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #eaf4ff;
+  --page-bg: linear-gradient(180deg, #eaf4ff 0%, #dcebff 100%);
+  --surface: #ffffff;
+  --surface-2: rgba(255, 255, 255, 0.6);
+  --text: #102a56;
+  --muted: #53627c;
+  --line: #d3e2f6;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --page-bg: #0b1220;
+  --surface: #14213a;
+  --surface-2: #0f1a2e;
+  --text: #e8eefb;
+  --muted: #9aa8c2;
+  --line: #243049;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--page-bg);
+  background-attachment: fixed;
+  color: var(--text);
+}
