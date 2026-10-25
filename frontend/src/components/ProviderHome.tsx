@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import DocumentsForm from "@/components/provider/DocumentsForm";
 import HoursForm from "@/components/provider/HoursForm";
@@ -154,6 +155,15 @@ export default function ProviderHome() {
           </p>
         )}
       </div>
+      {status === "VERIFIED" && (
+        <Link
+          href="/provider/bookings"
+          className="flex items-center justify-between rounded-2xl bg-blue-600 px-5 py-4 font-semibold text-white hover:bg-blue-700"
+        >
+          Open booking requests
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
 
       <div className="flex flex-col gap-3">
         <Section

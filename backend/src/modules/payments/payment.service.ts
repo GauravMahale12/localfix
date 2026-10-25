@@ -178,6 +178,7 @@ export async function listForAdmin(status: "DISPUTED" | "AWAITING_CONFIRMATION")
       id: true,
       amount: true,
       status: true,
+      method: true,
       cashMarkedAt: true,
       disputeReason: true,
       booking: {

@@ -24,7 +24,7 @@ export function listProviders(status: VerificationStatus) {
       updatedAt: true,
       user: { select: { name: true, email: true, phone: true } },
       services: { select: { startingPrice: true, service: { select: { name: true } } } },
-      documents: { select: { type: true } },
+      documents: { select: { type: true, mimeType: true } },
     },
   });
 }

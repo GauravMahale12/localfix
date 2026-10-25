@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth, type User } from "@/components/AuthProvider";
 import { api, ApiError } from "@/lib/api";
-import { homeFor } from "@/lib/routes";
+import { homeFor, safeNext } from "@/lib/routes";
 
 type Role = "CUSTOMER" | "PROVIDER";
 type Step = "identify" | "verify";
@@ -44,8 +44,8 @@ export default function LoginForm() {
   
    // Already logged in: go to your own home
    useEffect(() => {
-    if (user) router.replace(homeFor(user.role));
-  }, [user, router]);
+    if (user) router.replace(safeNext(params.get("next")) ?? homeFor(user.role));
+  }, [user, router, params]);
 
   // Resend countdown
   useEffect(() => {
@@ -112,8 +112,9 @@ export default function LoginForm() {
         auth: false,
       });
       login(res.token, res.user);
-      // Later: providers go to their dashboard and admins to the admin page
-      router.replace(homeFor(res.user.role));
+      
+      
+      router.replace(safeNext(params.get("next")) ?? homeFor(res.user.role));
     } catch (err) {
       setError(messageOf(err));
       setBusy(false);

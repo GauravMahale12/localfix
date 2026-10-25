@@ -172,3 +172,45 @@ export async function getProviderSlots(providerId: string, serviceSlug: string) 
     slots,
   };
 }
+
+export async function getProviderPublic(providerId: string, serviceSlug: string) {
+  const row = await prisma.providerService.findFirst({
+    where: {
+      providerId,
+      service: { slug: serviceSlug, isActive: true },
+      provider: { verificationStatus: "VERIFIED", user: { isActive: true } },
+    },
+    select: {
+      startingPrice: true,
+      durationMinutes: true,
+      service: { select: { name: true, slug: true } },
+      provider: {
+        select: {
+          id: true,
+          bio: true,
+          experienceYears: true,
+          city: true,
+          serviceRadiusKm: true,
+          avgRating: true,
+          reviewCount: true,
+          user: { select: { name: true } },
+        },
+      },
+    },
+  });
+  if (!row) throw new AppError(404, "Provider or service not found");
+
+  return {
+    providerId: row.provider.id,
+    name: row.provider.user.name,
+    bio: row.provider.bio,
+    experienceYears: row.provider.experienceYears,
+    city: row.provider.city,
+    serviceRadiusKm: row.provider.serviceRadiusKm,
+    avgRating: row.provider.avgRating,
+    reviewCount: row.provider.reviewCount,
+    service: row.service,
+    startingPrice: Number(row.startingPrice),
+    durationMinutes: row.durationMinutes,
+  };
+}

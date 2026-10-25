@@ -75,3 +75,41 @@ export async function getMe(userId: string) {
   if (!user) throw new AppError(404, "User not found");
   return user;
 }
+
+// ---------- Admin-only login ----------
+
+export async function sendAdminOtp(rawIdentifier: string) {
+  const { value, channel } = parseIdentifier(rawIdentifier);
+  const user = await findByIdentifier(value, channel);
+
+  // Same answer for admins and everyone else, so this cannot be used to find out who is an admin
+  if (user && user.role === "ADMIN" && user.isActive) {
+    try {
+      await requestOtp(value, channel);
+    } catch (e) {
+      // A recent code already exists: that is fine, and we must not reveal it
+      if (!(e instanceof AppError && e.status === 429)) throw e;
+    }
+  }
+  return { sent: true };
+}
+
+export async function verifyAdminOtp(rawIdentifier: string, code: string) {
+  const { value, channel } = parseIdentifier(rawIdentifier);
+  const user = await findByIdentifier(value, channel);
+
+  if (!user || user.role !== "ADMIN" || !user.isActive) {
+    throw new AppError(400, "Incorrect or expired code");
+  }
+  await verifyOtp(value, code);
+
+  const safe = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+    createdAt: user.createdAt,
+  };
+  return { user: safe, token: signToken(user) };
+}

@@ -71,15 +71,47 @@ export default function HeaderActions() {
             </span>
           </div>
 
-          {user.role === "PROVIDER" && (
+          {user.role === "ADMIN" && (
             <Link
-              href="/provider"
+              href="/admin"
               role="menuitem"
               onClick={() => setOpen(false)}
               className="block rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-blue-50 dark:hover:bg-white/10"
             >
-              Provider dashboard
+              Admin dashboard
             </Link>
+          )}
+
+          {user.role === "CUSTOMER" && (
+            <Link
+              href="/bookings"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-blue-50 dark:hover:bg-white/10"
+            >
+              My bookings
+            </Link>
+          )}
+
+{user.role === "PROVIDER" && (
+            <>
+              <Link
+                href="/provider/bookings"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="block rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-blue-50 dark:hover:bg-white/10"
+              >
+                Booking requests
+              </Link>
+              <Link
+                href="/provider"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="block rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-blue-50 dark:hover:bg-white/10"
+              >
+                Provider dashboard
+              </Link>
+            </>
           )}
 
           <button

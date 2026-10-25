@@ -26,6 +26,16 @@ authRouter.post("/otp/verify", verifyLimiter, async (req, res) => {
   res.status(result.isNewUser ? 201 : 200).json(result);
 });
 
+authRouter.post("/admin/otp/request", requestLimiter, async (req, res) => {
+  const { identifier } = requestOtpSchema.parse(req.body);
+  res.json(await authService.sendAdminOtp(identifier));
+});
+
+authRouter.post("/admin/otp/verify", verifyLimiter, async (req, res) => {
+  const { identifier, code } = verifyOtpSchema.parse(req.body);
+  res.json(await authService.verifyAdminOtp(identifier, code));
+});
+
 authRouter.get("/me", authenticate, async (req, res) => {
   res.json({ user: await authService.getMe(req.user!.id) });
 });

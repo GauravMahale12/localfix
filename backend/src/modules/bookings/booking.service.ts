@@ -1,3 +1,4 @@
+import { env } from "../../config/env.js";
 import type { BookingStatus, Prisma } from "@prisma/client";
 import { distanceKm } from "../../lib/geo.js";
 import { prisma } from "../../lib/prisma.js";
@@ -10,7 +11,7 @@ const BLOCKING: BookingStatus[] = ["PENDING", "ACCEPTED", "IN_PROGRESS"];
 const CONTACT_VISIBLE: BookingStatus[] = ["ACCEPTED", "IN_PROGRESS", "COMPLETED"];
 const MAX_PENDING_PER_CUSTOMER = 5;
 const MAX_FINAL_MULTIPLIER = 1.5; // final amount: at most 50% above the estimate
-const EARLY_START_MS = 60 * 60 * 1000; // a job can be started 1 hour before its time
+const EARLY_START_MS = env.BOOKING_EARLY_START_MIN * 60 * 1000;
 const DAY_MS = 86_400_000;
 
 const money = (d: Prisma.Decimal | null) => (d === null ? null : Number(d));
@@ -24,6 +25,7 @@ const bookingSelect = {
   finalAmount: true,
   notes: true,
   statusReason: true,
+  review: { select: { rating: true } },
   createdAt: true,
   service: { select: { name: true, slug: true } },
   provider: { select: { id: true, user: { select: { name: true } } } },
@@ -45,6 +47,7 @@ function base(b: BookingRow) {
     finalAmount: money(b.finalAmount),
     notes: b.notes,
     statusReason: b.statusReason,
+    review: b.review,
     createdAt: b.createdAt,
     service: b.service,
   };
@@ -257,7 +260,8 @@ export async function startBooking(userId: string, id: string) {
   const { providerId, booking } = await loadForProvider(userId, id);
   assertStatus(booking.status, ["ACCEPTED"]);
   if (Date.now() < booking.scheduledStart.getTime() - EARLY_START_MS) {
-    throw new AppError(409, "You can start a job up to 1 hour before its scheduled time");
+    throw new AppError(409, `You can start a job up to ${env.BOOKING_EARLY_START_MIN} minutes before its scheduled time`);
+  
   }
   await move({ providerId }, id, ["ACCEPTED"], { status: "IN_PROGRESS" });
   return providerView(id);

@@ -29,6 +29,8 @@ const schema = z.object({
   LAUNCH_CENTER_LAT: z.coerce.number().default(19.9975),
   LAUNCH_CENTER_LNG: z.coerce.number().default(73.7898),
   LAUNCH_RADIUS_KM: z.coerce.number().default(25),
+    // How early a provider may start a job. Keep 60 in real use; raise it only for testing
+    BOOKING_EARLY_START_MIN: z.coerce.number().int().min(0).default(60),
 });
 
 const parsed = schema.safeParse(process.env);
