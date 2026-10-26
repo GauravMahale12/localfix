@@ -15,6 +15,11 @@ const schema = z.object({
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().optional(),
 
+  // Email over HTTPS (works on hosts that block SMTP)
+  BREVO_API_KEY: z.string().optional(),
+  MAIL_FROM_EMAIL: z.string().email().optional(),
+  MAIL_FROM_NAME: z.string().default("LocalFix"),
+
   // Private file storage
   SUPABASE_URL: z.string().url(),
   SUPABASE_SERVICE_KEY: z.string().min(20),
